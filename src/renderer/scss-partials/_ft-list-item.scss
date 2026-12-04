@@ -406,6 +406,7 @@ $grid-mode-grab-bar-padding: 1em;
   @media (hover: hover) {
     &:hover .quickBookmarkVideoIcon:not(.alwaysVisible),
     .quickBookmarkVideoIcon.bookmarked:not(.alwaysVisible),
+    .addToPlaylistIcon.inQueue:not(.alwaysVisible),
     &:hover .addToPlaylistIcon:not(.alwaysVisible),
     &:hover .externalPlayerIcon,
     &:has(:focus-visible) .addToPlaylistIcon:not(.alwaysVisible),

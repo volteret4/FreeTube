@@ -90,13 +90,17 @@
       >
         <FtIconButton
           v-if="showPlaylists"
-          :title="t('User Playlists.Add to Playlist')"
-          :icon="['fas', 'plus']"
+          :title="isInQueueComputed ? t('Queue.Remove from queue') : t('Queue.Add to queue')"
+          :icon="isInQueueComputed ? ['fas', 'check'] : ['fas', 'plus']"
           class="addToPlaylistIcon"
-          :class="alwaysShowAddToPlaylistButton ? 'alwaysVisible' : ''"
+          :class="{
+            alwaysVisible: alwaysShowAddToPlaylistButton,
+            inQueue: isInQueueComputed,
+          }"
+          :theme="isInQueueComputed ? 'base favorite' : 'base'"
           :padding="playlistIconPadding"
           :size="playlistIconSize"
-          @click="togglePlaylistPrompt"
+          @click="toggleQueued"
         />
         <FtIconButton
           v-if="isQuickBookmarkEnabled && quickBookmarkButtonEnabled"
@@ -324,6 +328,7 @@ import {
 } from '../../helpers/utils.js'
 import { deArrowData, deArrowThumbnail } from '../../helpers/sponsorblock.js'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { addToQueue, isInQueue, removeFromQueue } from '../../helpers/queue'
 
 const props = defineProps({
   data: {
@@ -529,6 +534,21 @@ const showInvidiousShareOptions = computed(() => backendPreference.value === 'in
 
 const dropdownOptions = computed(() => {
   const options = [
+    ...(showPlaylists.value
+      ? [
+          {
+            label: t('User Playlists.Add to Playlist'),
+            value: 'addToPlaylist'
+          },
+          {
+            label: isInQueueComputed.value ? t('Queue.Remove from queue') : t('Queue.Add to queue'),
+            value: 'toggleQueue'
+          },
+          {
+            type: 'divider'
+          },
+        ]
+      : []),
     {
       label: historyEntryExists.value
         ? t('Video.Remove From History')
@@ -696,6 +716,12 @@ function getInvidiousChannelUrl() {
  */
 function handleOptionsClick(option) {
   switch (option) {
+    case 'addToPlaylist':
+      togglePlaylistPrompt()
+      break
+    case 'toggleQueue':
+      toggleQueued()
+      break
     case 'history':
       if (historyEntryExists.value) {
         removeFromWatched()
@@ -1184,6 +1210,35 @@ function moveVideoToTheTop() {
 
 function moveVideoToTheBottom() {
   emit('move-video-to-the-bottom', id.value, props.playlistItemId)
+}
+
+const isInQueueComputed = computed(() => {
+  // Depend on the playlists array so this updates when the queue changes
+  store.getters.getAllPlaylists // eslint-disable-line no-unused-expressions
+  return isInQueue(id.value)
+})
+
+async function toggleQueued() {
+  if (isInQueueComputed.value) {
+    await removeFromQueue(id.value)
+    showToast(t('Queue.Removed from queue'))
+    return
+  }
+
+  const videoData = {
+    videoId: id.value,
+    title: title.value,
+    author: channelName.value,
+    authorId: channelId.value,
+    lengthSeconds: props.data.lengthSeconds,
+    published: published.value,
+    premiereDate: props.data.premiereDate,
+    premiereTimestamp: props.data.premiereTimestamp,
+  }
+
+  if (await addToQueue(videoData)) {
+    showToast(t('Queue.Added to queue'))
+  }
 }
 
 function togglePlaylistPrompt() {

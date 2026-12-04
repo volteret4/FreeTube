@@ -43,6 +43,10 @@
         </Transition>
       </RouterView>
     </FtFlexBox>
+    <QueuePanel
+      v-if="showPlaylists"
+      :inert="isAnyPromptOpen"
+    />
     <FtPrompt
       v-if="showReleaseNotes"
       theme="readable-width"
@@ -112,6 +116,7 @@ import { useRoute, useRouter } from 'vue-router'
 import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
+import QueuePanel from './components/QueuePanel/QueuePanel.vue'
 import FtNotificationBanner from './components/FtNotificationBanner/FtNotificationBanner.vue'
 import FtPrompt from './components/FtPrompt/FtPrompt.vue'
 import FtButton from './components/FtButton/FtButton.vue'
@@ -150,6 +155,8 @@ const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const isAnyPromptOpen = computed(() => store.getters.isAnyPromptOpen)
+
+const showPlaylists = computed(() => !store.getters.getHidePlaylists)
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showSearchFilters = computed(() => store.getters.getShowSearchFilters)

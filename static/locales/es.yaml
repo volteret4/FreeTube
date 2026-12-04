@@ -1155,3 +1155,15 @@ Screenshot Clipboard Success: Captura de pantalla guardada en el portapapeles
 Screenshot Clipboard Error: Error al copiar la captura de pantalla al portapapeles
 SponsorBlock Enabled on Channel: Se activó SponsorBlock en {channel}
 SponsorBlock Disabled on Channel: Se desactivó SponsorBlock en {channel}
+Queue:
+  Queue: Cola
+  Show queue: Mostrar cola
+  Hide queue: Ocultar cola
+  Play queue: Reproducir cola
+  Clear queue: Vaciar cola
+  Clear queue confirm: ¿Quitar todos los vídeos de la cola?
+  Empty: La cola está vacía. Usa el botón + de cualquier vídeo para añadirlo.
+  Add to queue: Añadir a la cola
+  Remove from queue: Quitar de la cola
+  Added to queue: Añadido a la cola
+  Removed from queue: Quitado de la cola
