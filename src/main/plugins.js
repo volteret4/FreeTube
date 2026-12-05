@@ -46,11 +46,10 @@ function loadPlugins() {
   }
 
   for (const entry of readdirSync(pluginsDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) { continue }
-
+    // Plugins can be symlinks to a folder elsewhere: existsSync follows them
     const pluginDir = path.join(pluginsDir, entry.name)
     const mainFile = path.join(pluginDir, 'main.js')
-    if (!existsSync(mainFile)) { continue }
+    if (!(entry.isDirectory() || entry.isSymbolicLink()) || !existsSync(mainFile)) { continue }
 
     try {
       // eslint-disable-next-line no-undef
