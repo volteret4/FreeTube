@@ -64,6 +64,10 @@
             >
               {{ channel.name }}
             </component>
+            <PluginChannelBadges
+              :channel-id="channel.id"
+              :channel-name="channel.name"
+            />
             <div
               v-if="!hideUnsubscribeButton"
               class="unsubscribeContainer"
@@ -90,6 +94,7 @@ import FtCard from '../../components/ft-card/ft-card.vue'
 import FtFlexBox from '../../components/ft-flex-box/ft-flex-box.vue'
 import FtInput from '../../components/FtInput/FtInput.vue'
 import FtSubscribeButton from '../../components/FtSubscribeButton/FtSubscribeButton.vue'
+import PluginChannelBadges from '../../components/PluginChannelBadges/PluginChannelBadges.vue'
 import { invidiousGetChannelInfo, youtubeImageUrlToInvidious, invidiousImageUrlToInvidious } from '../../helpers/api/invidious'
 import { getLocalChannel, parseLocalChannelHeader } from '../../helpers/api/local'
 import { ctrlFHandler, debounce } from '../../helpers/utils'

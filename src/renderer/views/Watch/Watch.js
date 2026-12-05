@@ -319,6 +319,7 @@ export default defineComponent({
         videoId: this.videoId,
         title: this.videoTitle,
         author: this.channelName,
+        authorId: this.channelId,
         thumbnail: this.thumbnail,
         route: this.watchRoute == null ? null : { path: this.watchRoute.path, query: { ...this.watchRoute.query } },
         playlistId: this.watchingPlaylist ? this.playlistId : '',

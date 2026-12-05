@@ -1,0 +1,87 @@
+.pluginVideoActions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+
+.pluginButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pluginButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--primary-shadow-color);
+  border-radius: 16px;
+  padding-block: 6px;
+  padding-inline: 12px;
+  background-color: var(--card-bg-color);
+  color: var(--primary-text-color);
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.pluginButton:hover {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}
+
+.pluginButton.active {
+  border-color: var(--accent-color);
+  background-color: var(--accent-color);
+  color: var(--text-with-accent-color);
+}
+
+.pluginButton:disabled {
+  cursor: progress;
+}
+
+.pluginExtras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  font-size: 14px;
+}
+
+.pluginNote {
+  color: var(--tertiary-text-color);
+}
+
+.pluginLink {
+  color: var(--accent-color);
+}
+
+/* Mini player: small round icons over the video */
+.compact {
+  margin: 0;
+}
+
+.compact .pluginButtons {
+  gap: 4px;
+}
+
+.compact .pluginButton {
+  border: 0;
+  border-radius: 50%;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  justify-content: center;
+  background-color: rgb(0 0 0 / 60%);
+  color: #fff;
+  font-size: 13px;
+}
+
+.compact .pluginButton.active {
+  background-color: var(--accent-color);
+  color: var(--text-with-accent-color);
+}
+
+.compact .pluginButtonLabel {
+  font-size: 11px;
+}

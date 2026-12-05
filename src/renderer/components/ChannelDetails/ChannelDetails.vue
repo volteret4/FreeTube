@@ -45,6 +45,10 @@
             >
               {{ $t('Global.Counts.Subscriber Count', { count: formattedSubCount }, subCount) }}
             </p>
+            <PluginChannelBadges
+              :channel-id="id"
+              :channel-name="name ?? ''"
+            />
           </div>
         </div>
 
@@ -260,6 +264,7 @@ import FtCard from '../ft-card/ft-card.vue'
 import FtFlexBox from '../ft-flex-box/ft-flex-box.vue'
 import FtShareButton from '../FtShareButton/FtShareButton.vue'
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
+import PluginChannelBadges from '../PluginChannelBadges/PluginChannelBadges.vue'
 import FtInput from '../FtInput/FtInput.vue'
 
 import store from '../../store/index'

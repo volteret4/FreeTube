@@ -148,6 +148,12 @@
         </span>
       </div>
     </div>
+    <PluginVideoActions
+      :video-id="id"
+      :title="title"
+      :channel-id="channelId"
+      :channel-name="channelName"
+    />
   </FtCard>
 </template>
 
@@ -159,6 +165,7 @@ import { useI18n } from 'vue-i18n'
 import FtCard from '../ft-card/ft-card.vue'
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
 import FtShareButton from '../FtShareButton/FtShareButton.vue'
+import PluginVideoActions from '../PluginVideoActions/PluginVideoActions.vue'
 import FtSubscribeButton from '../FtSubscribeButton/FtSubscribeButton.vue'
 
 import store from '../../store'

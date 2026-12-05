@@ -28,6 +28,15 @@
           class="miniOverlayIcon"
         />
       </button>
+      <PluginVideoActions
+        v-if="miniPlayerState.active && miniPlayerState.videoId"
+        class="miniPluginActions"
+        :video-id="miniPlayerState.videoId"
+        :title="miniPlayerState.title"
+        :channel-id="miniPlayerState.authorId"
+        :channel-name="miniPlayerState.author"
+        compact
+      />
     </div>
     <div class="miniBar">
       <RouterLink
@@ -81,6 +90,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import store from '../../store/index'
+import PluginVideoActions from '../PluginVideoActions/PluginVideoActions.vue'
 import { MINI_PLAYER_SLOT_ID, miniPlayerState, queuePanelState } from '../../helpers/miniPlayer'
 
 const { t } = useI18n()

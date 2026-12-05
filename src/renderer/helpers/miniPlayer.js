@@ -18,6 +18,7 @@ export const miniPlayerState = reactive({
   videoId: '',
   title: '',
   author: '',
+  authorId: '',
   thumbnail: '',
   /** @type {import('vue-router').RouteLocationRaw | null} */
   route: null,

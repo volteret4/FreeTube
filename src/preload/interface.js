@@ -155,6 +155,13 @@ export default {
     ipcRenderer.send(IpcChannels.RELAUNCH_REQUEST)
   },
 
+  // Plugin host (fork addition, see src/main/plugins.js)
+  pluginsList: () => ipcRenderer.invoke(IpcChannels.PLUGINS_LIST),
+  pluginsVideoAction: (pluginName, actionId, video) => ipcRenderer.invoke(IpcChannels.PLUGINS_VIDEO_ACTION, pluginName, actionId, video),
+  pluginsVideoExtras: (video) => ipcRenderer.invoke(IpcChannels.PLUGINS_VIDEO_EXTRAS, video),
+  pluginsChannelBadges: (channels) => ipcRenderer.invoke(IpcChannels.PLUGINS_CHANNEL_BADGES, channels),
+  pluginsOpenUrl: (url) => ipcRenderer.invoke(IpcChannels.PLUGINS_OPEN_URL, url),
+
   /**
    * @param {import('../main/externalPlayer').ExternalPlayerPayload} payload
    */

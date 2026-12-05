@@ -50,7 +50,14 @@ const IpcChannels = {
   WRITE_TO_DEFAULT_FOLDER: 'write-to-default-folder',
 
   OPEN_IN_EXTERNAL_PLAYER: 'open-in-external-player',
-  OPEN_IN_EXTERNAL_PLAYER_RESULT: 'open-in-external-player-result'
+  OPEN_IN_EXTERNAL_PLAYER_RESULT: 'open-in-external-player-result',
+
+  // Plugin host (fork addition, see src/main/plugins.js)
+  PLUGINS_LIST: 'plugins-list',
+  PLUGINS_VIDEO_ACTION: 'plugins-video-action',
+  PLUGINS_VIDEO_EXTRAS: 'plugins-video-extras',
+  PLUGINS_CHANNEL_BADGES: 'plugins-channel-badges',
+  PLUGINS_OPEN_URL: 'plugins-open-url',
 }
 
 const DBActions = {
