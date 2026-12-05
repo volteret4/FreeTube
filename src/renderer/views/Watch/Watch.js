@@ -408,6 +408,13 @@ export default defineComponent({
 
       await this.reloadView()
     },
+    watchingPlaylist: {
+      // After the playlist panel (un)registers its own media session handlers
+      handler() {
+        this.updateMediaSessionTrackHandlers()
+      },
+      flush: 'post',
+    },
     miniPlayerInfo: {
       handler(info) {
         if (this.isMini) {
@@ -433,6 +440,7 @@ export default defineComponent({
   },
   mounted: function () {
     this.onMountedDependOnLocalStateLoading()
+    this.updateMediaSessionTrackHandlers()
   },
   activated: function () {
     if (!this.isMini) {
@@ -445,6 +453,9 @@ export default defineComponent({
     this.updateTitle()
   },
   unmounted: function () {
+    if ('mediaSession' in navigator && !this.watchingPlaylist) {
+      navigator.mediaSession.setActionHandler('nexttrack', null)
+    }
     if (this.isMini) {
       miniPlayerState.active = false
       setMiniPlayerControls(null)
@@ -2107,6 +2118,18 @@ export default defineComponent({
       }
 
       return this.$router.push(location)
+    },
+
+    /**
+     * Next track (MPRIS / media keys) outside playlists: next recommended video.
+     * Inside a playlist the playlist panel registers its own handlers.
+     */
+    updateMediaSessionTrackHandlers: function () {
+      if (!('mediaSession' in navigator) || this.watchingPlaylist) {
+        return
+      }
+
+      navigator.mediaSession.setActionHandler('nexttrack', () => this.handleSkipToNext())
     },
 
     canUseMiniPlayer: function () {
