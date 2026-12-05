@@ -168,6 +168,14 @@
             />
           </template>
           <FtIconButton
+            v-if="videoCount > 0 && showPlaylists && !editMode && id !== QUEUE_PLAYLIST_ID"
+            :title="$t('Queue.Add playlist to queue')"
+            :icon="['fas', 'list-ol']"
+            :disabled="addingToQueue"
+            theme="secondary"
+            @click="handleAddPlaylistToQueue"
+          />
+          <FtIconButton
             v-if="videoCount > 0 && showPlaylists && !editMode"
             :title="$t('User Playlists.Copy Playlist')"
             :icon="['fas', 'copy']"
@@ -287,6 +295,7 @@ import {
   deepCopy,
 } from '../../helpers/utils'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { QUEUE_PLAYLIST_ID, addPlaylistToQueue } from '../../helpers/queue'
 
 const props = defineProps({
   id: {
@@ -575,6 +584,20 @@ function handlePlaylistNameInput(input) {
   }
 
   newTitle.value = input.trim()
+}
+
+const addingToQueue = ref(false)
+
+async function handleAddPlaylistToQueue() {
+  if (addingToQueue.value) { return }
+  addingToQueue.value = true
+  try {
+    // Use the order shown on the page when every video is already loaded
+    const knownVideos = isUserPlaylist.value || !props.moreVideoDataAvailable ? props.sortedVideos : null
+    await addPlaylistToQueue(props.id, isUserPlaylist.value, t, knownVideos)
+  } finally {
+    addingToQueue.value = false
+  }
 }
 
 function toggleCopyVideosPrompt(force = false) {

@@ -63,16 +63,27 @@
           {{ channelName }}
         </bdi>
       </div>
-      <FtIconButton
-        v-if="externalPlayer !== '' && !isUserPlaylist"
-        :title="t('Video.External Player.OpenInTemplate', { externalPlayer })"
-        :icon="['fas', 'external-link-alt']"
-        class="externalPlayerButton"
-        theme="base-no-default"
-        :size="16"
-        :use-shadow="false"
-        @click="handleExternalPlayer"
-      />
+      <span class="playlistButtonStack">
+        <FtIconButton
+          v-if="showPlaylists && !isQueuePlaylist"
+          :title="t('Queue.Add playlist to queue')"
+          :icon="['fas', 'list-ol']"
+          :disabled="addingToQueue"
+          theme="base-no-default"
+          :size="16"
+          :use-shadow="false"
+          @click="handleAddPlaylistToQueue"
+        />
+        <FtIconButton
+          v-if="externalPlayer !== '' && !isUserPlaylist"
+          :title="t('Video.External Player.OpenInTemplate', { externalPlayer })"
+          :icon="['fas', 'external-link-alt']"
+          theme="base-no-default"
+          :size="16"
+          :use-shadow="false"
+          @click="handleExternalPlayer"
+        />
+      </span>
       <span
         v-if="isUserPlaylist"
         class="playlistIcons"
@@ -93,7 +104,7 @@
 
 <script setup>
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import FtIconButton from '../FtIconButton/FtIconButton.vue'
@@ -102,6 +113,7 @@ import store from '../../store/index'
 
 import { showToast } from '../../helpers/utils'
 import thumbnailPlaceholder from '../../assets/img/thumbnail_placeholder.svg'
+import { QUEUE_PLAYLIST_ID, addPlaylistToQueue } from '../../helpers/queue'
 
 const props = defineProps({
   data: {
@@ -295,6 +307,20 @@ function handleExternalPlayer() {
       playlistId: playlistId,
       playbackRate: defaultPlayback.value,
     })
+  }
+}
+
+const showPlaylists = computed(() => !store.getters.getHidePlaylists)
+const isQueuePlaylist = computed(() => props.data._id === QUEUE_PLAYLIST_ID)
+const addingToQueue = ref(false)
+
+async function handleAddPlaylistToQueue() {
+  if (addingToQueue.value) { return }
+  addingToQueue.value = true
+  try {
+    await addPlaylistToQueue(playlistId, isUserPlaylist.value, t)
+  } finally {
+    addingToQueue.value = false
   }
 }
 </script>

@@ -1,0 +1,160 @@
+/* Not scoped: it styles the video player teleported in from the watch page */
+
+.miniPlayer {
+  --mini-player-width: 340px;
+
+  display: none;
+  flex-direction: column;
+  position: fixed;
+  z-index: 4;
+  inline-size: var(--mini-player-width);
+  background-color: var(--side-nav-color);
+  color: var(--primary-text-color);
+  user-select: none;
+}
+
+.miniPlayer.active {
+  display: flex;
+}
+
+/* Above the queue panel (which leaves room for it) */
+.miniPlayer.docked {
+  inset-block-start: 60px;
+  inset-inline-end: 0;
+}
+
+/* Queue collapsed or hidden: floating at the corner */
+.miniPlayer.floating {
+  --mini-player-width: 320px;
+
+  inset-block-end: 16px;
+  inset-inline-end: 52px;
+  z-index: 50;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 50%);
+}
+
+.miniVideo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background-color: #000;
+}
+
+.miniPlayerSlot,
+.miniPlayerSlot .videoAreaMargin,
+.miniPlayerSlot .videoPlayer,
+.miniPlayerSlot .ftVideoPlayer {
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  max-inline-size: none;
+}
+
+.miniPlayerSlot .ftVideoPlayer video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.miniPlayerSlot .videoThumbnail {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* The full player UI does not fit: the mini player has its own buttons */
+.miniPlayerSlot .shaka-controls-container,
+.miniPlayerSlot .shaka-text-container,
+.miniPlayerSlot .stats {
+  display: none !important;
+}
+
+.miniOverlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.miniOverlayIcon {
+  font-size: 28px;
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgb(0 0 0 / 80%));
+  transition: opacity 0.15s;
+}
+
+.miniOverlay:hover {
+  background-color: rgb(0 0 0 / 25%);
+}
+
+.miniOverlay:hover .miniOverlayIcon {
+  opacity: 1;
+}
+
+.miniBar {
+  box-sizing: border-box;
+
+  /* Fixed so the queue panel can leave the right amount of room (see QueuePanel.css) */
+  block-size: 48px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-block: 6px;
+  padding-inline: 8px;
+}
+
+.miniText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.miniTitle,
+.miniAuthor {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.miniTitle {
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.miniAuthor {
+  font-size: 12px;
+  color: var(--tertiary-text-color);
+}
+
+.miniText:hover .miniTitle {
+  text-decoration: underline;
+}
+
+.miniButtons {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.miniButton {
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 6px;
+  font-size: 14px;
+}
+
+.miniButton:hover {
+  background-color: var(--side-nav-hover-color);
+  color: var(--side-nav-hover-text-color);
+}

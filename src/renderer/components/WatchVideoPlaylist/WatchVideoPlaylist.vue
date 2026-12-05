@@ -184,9 +184,10 @@
 
 <script setup>
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import { QUEUE_PLAYLIST_ID } from '../../helpers/queue'
 
 import FtLoader from '../FtLoader/FtLoader.vue'
 import FtCard from '../ft-card/ft-card.vue'
@@ -231,6 +232,8 @@ const emit = defineEmits(['pause-player'])
 
 const { locale, t } = useI18n()
 const router = useRouter()
+/** Provided by the watch page so the playlist can advance while it is shown as the mini player */
+const navigate = inject('watchNavigate', (location) => router.push(location))
 
 const isLoading = ref(false)
 const isCollapsed = ref(false)
@@ -311,7 +314,8 @@ const playlistPageLinkTo = computed(() => ({
 /** @type {import('vue').ComputedRef<string>} */
 const userPlaylistSortOrder = computed(() => store.getters.getUserPlaylistSortOrder)
 
-const sortOrder = computed(() => isUserPlaylist.value ? userPlaylistSortOrder.value : SORT_BY_VALUES.Custom)
+// The play queue is always played in its own (custom) order: first added, first played
+const sortOrder = computed(() => isUserPlaylist.value && props.playlistId !== QUEUE_PLAYLIST_ID ? userPlaylistSortOrder.value : SORT_BY_VALUES.Custom)
 
 const previewTransformXPercentage = computed(() => {
   // Breakpoint for single-column-template
@@ -576,7 +580,7 @@ function playNextVideo() {
       doShufflePlaylistItems = true
     }
 
-    router.push(routerPushPayload)
+    navigate(routerPushPayload)
 
     showToast(t('Playing Next Video'))
 
@@ -591,7 +595,7 @@ function playNextVideo() {
       return
     }
 
-    router.push(routerPushPayload)
+    navigate(routerPushPayload)
     showToast(t('Playing Next Video'))
   }
 }
@@ -620,7 +624,7 @@ function playPreviousVideo() {
 
   const targetPlaylistItem = targetList[targetVideoIndex]
 
-  router.push(
+  navigate(
     {
       path: `/watch/${targetPlaylistItem.videoId}`,
       query: {

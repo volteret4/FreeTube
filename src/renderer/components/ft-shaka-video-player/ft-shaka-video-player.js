@@ -68,6 +68,11 @@ const LOCALE_MAPPINGS = new Map(process.env.SHAKA_LOCALE_MAPPINGS)
 export default defineComponent({
   name: 'FtShakaVideoPlayer',
   props: {
+    /** Shown as the mini player while browsing other pages: no keyboard shortcuts */
+    miniMode: {
+      type: Boolean,
+      default: false
+    },
     format: {
       type: String,
       required: true
@@ -2342,7 +2347,7 @@ export default defineComponent({
      * @param {KeyboardEvent} event
      */
     function keyboardShortcutHandler(event) {
-      if (!player) {
+      if (!player || props.miniMode) {
         return
       }
 
@@ -3321,6 +3326,10 @@ export default defineComponent({
       video.value.pause()
     }
 
+    function play() {
+      video.value.play()
+    }
+
     function getCurrentTime() {
       return video.value.currentTime
     }
@@ -3387,6 +3396,7 @@ export default defineComponent({
 
       isPaused,
       pause,
+      play,
       getCurrentTime,
       setCurrentTime,
       destroyPlayer

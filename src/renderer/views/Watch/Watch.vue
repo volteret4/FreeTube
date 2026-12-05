@@ -15,112 +15,123 @@
       v-if="(isFamilyFriendly || !showFamilyFriendlyOnly)"
       class="videoArea"
     >
-      <div class="videoAreaMargin">
-        <ft-shaka-video-player
-          v-if="!isLoading && (!isUpcoming || playabilityStatus === 'OK') && !errorMessage"
-          ref="player"
-          :manifest-src="manifestSrc"
-          :manifest-mime-type="manifestMimeType"
-          :sabr-data="sabrData"
-          :legacy-formats="legacyFormats"
-          :start-time="startTimeSeconds"
-          :captions="captions"
-          :hls-audio-metadata="hlsAudioMetadata"
-          :storyboard-src="videoStoryboardSrc"
-          :format="activeFormat"
-          :thumbnail="thumbnail"
-          :video-id="videoId"
-          :channel-id="channelId"
-          :chapters="videoChapters"
-          :current-chapter-index="videoCurrentChapterIndex"
-          :chapters-src="chaptersSrc"
-          :title="videoTitle"
-          :theatre-possible="theatrePossible"
-          :use-theatre-mode="useTheatreMode"
-          :autoplay-possible="autoplayPossible"
-          :autoplay-enabled="autoplayEnabled"
-          :watching-playlist="watchingPlaylist"
-          :vr-projection="vrProjection"
-          :start-in-fullscreen="startNextVideoInFullscreen"
-          :start-in-fullwindow="startNextVideoInFullwindow"
-          :start-in-pip="startNextVideoInPip"
-          :current-playback-rate="currentPlaybackRate"
-          :delay-load-until-unix="adEndTimeUnixMs"
-          class="videoPlayer"
-          @error="handlePlayerError"
-          @loaded="handleVideoLoaded"
-          @timeupdate="updateCurrentChapter"
-          @ended="handleVideoEnded"
-          @toggle-theatre-mode="useTheatreMode = !useTheatreMode"
-          @toggle-autoplay="toggleAutoplay"
-          @playback-rate-updated="updatePlaybackRate"
-          @skip-to-next="handleSkipToNext"
-          @skip-to-prev="handleSkipToPrev"
-          @player-reload-requested="onSabrReloadRequested"
-        />
+      <!-- In the mini player, the player is moved to the mini player slot and keeps playing -->
+      <Teleport
+        :to="miniPlayerSlotSelector"
+        :disabled="!isMini"
+        defer
+      >
         <div
-          v-if="!isLoading && (isUpcoming || errorMessage)"
-          class="videoPlayer"
+          class="videoAreaMargin"
+          :class="{ miniVideoArea: isMini }"
         >
-          <img
-            v-if="!isUpcoming || playabilityStatus !== 'OK'"
-            :src="thumbnail"
-            class="videoThumbnail"
-            alt=""
-          >
+          <ft-shaka-video-player
+            v-if="!isLoading && (!isUpcoming || playabilityStatus === 'OK') && !errorMessage"
+            ref="player"
+            :mini-mode="isMini"
+            :manifest-src="manifestSrc"
+            :manifest-mime-type="manifestMimeType"
+            :sabr-data="sabrData"
+            :legacy-formats="legacyFormats"
+            :start-time="startTimeSeconds"
+            :captions="captions"
+            :hls-audio-metadata="hlsAudioMetadata"
+            :storyboard-src="videoStoryboardSrc"
+            :format="activeFormat"
+            :thumbnail="thumbnail"
+            :video-id="videoId"
+            :channel-id="channelId"
+            :chapters="videoChapters"
+            :current-chapter-index="videoCurrentChapterIndex"
+            :chapters-src="chaptersSrc"
+            :title="videoTitle"
+            :theatre-possible="theatrePossible"
+            :use-theatre-mode="useTheatreMode"
+            :autoplay-possible="autoplayPossible"
+            :autoplay-enabled="autoplayEnabled"
+            :watching-playlist="watchingPlaylist"
+            :vr-projection="vrProjection"
+            :start-in-fullscreen="startNextVideoInFullscreen"
+            :start-in-fullwindow="startNextVideoInFullwindow"
+            :start-in-pip="startNextVideoInPip"
+            :current-playback-rate="currentPlaybackRate"
+            :delay-load-until-unix="adEndTimeUnixMs"
+            class="videoPlayer"
+            @error="handlePlayerError"
+            @loaded="handleVideoLoaded"
+            @timeupdate="updateCurrentChapter"
+            @ended="handleVideoEnded"
+            @toggle-theatre-mode="useTheatreMode = !useTheatreMode"
+            @toggle-autoplay="toggleAutoplay"
+            @playback-rate-updated="updatePlaybackRate"
+            @skip-to-next="handleSkipToNext"
+            @skip-to-prev="handleSkipToPrev"
+            @player-reload-requested="onSabrReloadRequested"
+          />
           <div
-            v-if="isUpcoming"
-            class="premiereDate"
-            :class="{trailer: isUpcoming && playabilityStatus === 'OK'}"
+            v-if="!isLoading && (isUpcoming || errorMessage)"
+            class="videoPlayer"
           >
-            <font-awesome-icon
-              :icon="['fas', 'satellite-dish']"
-              class="premiereIcon"
-            />
-            <p
-              v-if="upcomingTimestamp !== null"
-              class="premiereText"
+            <img
+              v-if="!isUpcoming || playabilityStatus !== 'OK'"
+              :src="thumbnail"
+              class="videoThumbnail"
+              alt=""
             >
-              <span
-                class="premiereTextTimeLeft"
-              >
-                {{ $t("Video.Premieres") }} {{ upcomingTimeLeft }}
-              </span>
-              <br>
-              <span
-                class="premiereTextTimestamp"
-              >
-                {{ upcomingTimestamp }}
-              </span>
-            </p>
-            <p
-              v-else
-              class="premiereText"
-            >
-              {{ $t("Video.Starting soon, please refresh the page to check again") }}
-            </p>
-          </div>
-          <div
-            v-else-if="errorMessage"
-            class="errorContainer"
-          >
             <div
-              class="errorWrapper"
+              v-if="isUpcoming"
+              class="premiereDate"
+              :class="{trailer: isUpcoming && playabilityStatus === 'OK'}"
             >
               <font-awesome-icon
-                :icon="customErrorIcon || ['fas', 'exclamation-circle']"
-                aria-hidden="true"
-                class="errorIcon"
+                :icon="['fas', 'satellite-dish']"
+                class="premiereIcon"
               />
               <p
-                class="errorMessage"
+                v-if="upcomingTimestamp !== null"
+                class="premiereText"
               >
-                {{ errorMessage }}
+                <span
+                  class="premiereTextTimeLeft"
+                >
+                  {{ $t("Video.Premieres") }} {{ upcomingTimeLeft }}
+                </span>
+                <br>
+                <span
+                  class="premiereTextTimestamp"
+                >
+                  {{ upcomingTimestamp }}
+                </span>
               </p>
+              <p
+                v-else
+                class="premiereText"
+              >
+                {{ $t("Video.Starting soon, please refresh the page to check again") }}
+              </p>
+            </div>
+            <div
+              v-else-if="errorMessage"
+              class="errorContainer"
+            >
+              <div
+                class="errorWrapper"
+              >
+                <font-awesome-icon
+                  :icon="customErrorIcon || ['fas', 'exclamation-circle']"
+                  aria-hidden="true"
+                  class="errorIcon"
+                />
+                <p
+                  class="errorMessage"
+                >
+                  {{ errorMessage }}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
+      </Teleport>
     </div>
     <ft-age-restricted
       v-if="(!isLoading && !isFamilyFriendly && showFamilyFriendlyOnly)"

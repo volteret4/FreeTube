@@ -1167,3 +1167,15 @@ Queue:
   Remove from queue: Quitar de la cola
   Added to queue: Añadido a la cola
   Removed from queue: Quitado de la cola
+  Add playlist to queue: Añadir lista a la cola
+  Loading playlist: Cargando la lista…
+  Could not load playlist: No se pudo cargar la lista
+  No new videos: Todos los vídeos ya estaban en la cola
+  Added {count} videos to queue: '{count} vídeo(s) añadido(s) a la cola'
+  Now playing: Reproduciendo
+  Go to video: Ir al vídeo
+  Close player: Cerrar reproductor
+  Play: Reproducir
+  Pause: Pausar
+  Next: Siguiente
+  Previous: Anterior

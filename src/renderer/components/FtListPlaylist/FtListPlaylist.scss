@@ -3,3 +3,10 @@
 .blur {
   filter: blur(20px);
 }
+
+.playlistButtonStack {
+  grid-area: optionsExternalButton;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

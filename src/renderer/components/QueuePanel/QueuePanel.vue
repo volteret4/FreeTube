@@ -28,6 +28,11 @@
       >{{ videos.length }}</span>
     </div>
     <template v-else>
+      <!-- Room for the mini player, which is docked above the queue -->
+      <div
+        v-if="miniPlayerState.active"
+        class="miniPlayerSpacer"
+      />
       <div class="header">
         <button
           class="headerButton"
@@ -135,7 +140,7 @@
 
 <script setup>
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -148,6 +153,7 @@ import {
   moveInQueue,
   removeFromQueue,
 } from '../../helpers/queue'
+import { miniPlayerState, queuePanelState } from '../../helpers/miniPlayer'
 
 const COLLAPSED_KEY = 'ftQueuePanelCollapsed'
 
@@ -155,11 +161,11 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const collapsed = ref(localStorage.getItem(COLLAPSED_KEY) === 'true')
+const collapsed = computed(() => queuePanelState.collapsed)
 
 function toggleCollapsed() {
-  collapsed.value = !collapsed.value
-  localStorage.setItem(COLLAPSED_KEY, String(collapsed.value))
+  queuePanelState.collapsed = !queuePanelState.collapsed
+  localStorage.setItem(COLLAPSED_KEY, String(queuePanelState.collapsed))
 }
 
 const videos = computed(() => {
@@ -190,6 +196,13 @@ function watchLink(video) {
 }
 
 function isCurrent(video) {
+  // Playing in the mini player while browsing another page
+  if (miniPlayerState.active) {
+    return miniPlayerState.playlistId === QUEUE_PLAYLIST_ID &&
+      miniPlayerState.videoId === video.videoId &&
+      (!miniPlayerState.playlistItemId || miniPlayerState.playlistItemId === video.playlistItemId)
+  }
+
   if (!route.path.startsWith('/watch/') || route.params.id !== video.videoId) { return false }
   if (route.query.playlistId !== QUEUE_PLAYLIST_ID) { return false }
   return !route.query.playlistItemId || route.query.playlistItemId === video.playlistItemId

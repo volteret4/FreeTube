@@ -209,3 +209,10 @@
     display: none;
   }
 }
+
+/* Same height as the docked mini player: 16:9 video + 48px bar (see MiniPlayer.css) */
+.miniPlayerSpacer {
+  flex: 0 0 auto;
+  block-size: calc(340px * 9 / 16 + 48px);
+  border-block-end: 1px solid var(--primary-shadow-color);
+}

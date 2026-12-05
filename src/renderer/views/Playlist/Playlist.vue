@@ -237,6 +237,7 @@ import {
   throttle,
 } from '../../helpers/utils'
 import { invidiousGetPlaylistInfo, youtubeImageUrlToInvidious } from '../../helpers/api/invidious'
+import { QUEUE_PLAYLIST_ID } from '../../helpers/queue'
 import { getSortedPlaylistItems, videoDurationPresent, videoDurationWithFallback, SORT_BY_VALUES } from '../../helpers/playlists'
 import { MOBILE_WIDTH_THRESHOLD, PLAYLIST_HEIGHT_FORCE_LIST_THRESHOLD } from '../../../constants'
 
@@ -296,7 +297,7 @@ const currentInvidiousInstanceUrl = computed(() => store.getters.getCurrentInvid
 /** @type {import('vue').ComputedRef<string>} */
 const userPlaylistSortOrder = computed(() => store.getters.getUserPlaylistSortOrder)
 
-const sortOrder = computed(() => isUserPlaylistRequested.value ? userPlaylistSortOrder.value : SORT_BY_VALUES.Custom)
+const sortOrder = computed(() => isUserPlaylistRequested.value && playlistId.value !== QUEUE_PLAYLIST_ID ? userPlaylistSortOrder.value : SORT_BY_VALUES.Custom)
 
 const playlistId = computed(() => route.params.id)
 

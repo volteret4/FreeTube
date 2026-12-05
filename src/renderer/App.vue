@@ -39,12 +39,18 @@
           mode="out-in"
           name="fade"
         >
-          <component :is="Component" />
+          <!-- The watch view is kept alive to go on playing in the mini player -->
+          <KeepAlive :include="keepAliveViews">
+            <component :is="Component" />
+          </KeepAlive>
         </Transition>
       </RouterView>
     </FtFlexBox>
     <QueuePanel
       v-if="showPlaylists"
+      :inert="isAnyPromptOpen"
+    />
+    <MiniPlayer
       :inert="isAnyPromptOpen"
     />
     <FtPrompt
@@ -117,6 +123,8 @@ import FtFlexBox from './components/ft-flex-box/ft-flex-box.vue'
 import TopNav from './components/TopNav/TopNav.vue'
 import SideNav from './components/SideNav/SideNav.vue'
 import QueuePanel from './components/QueuePanel/QueuePanel.vue'
+import MiniPlayer from './components/MiniPlayer/MiniPlayer.vue'
+import { miniPlayerState } from './helpers/miniPlayer'
 import FtNotificationBanner from './components/FtNotificationBanner/FtNotificationBanner.vue'
 import FtPrompt from './components/FtPrompt/FtPrompt.vue'
 import FtButton from './components/FtButton/FtButton.vue'
@@ -157,6 +165,8 @@ const hideLabelsSideBar = computed(() => store.getters.getHideLabelsSideBar)
 const isAnyPromptOpen = computed(() => store.getters.isAnyPromptOpen)
 
 const showPlaylists = computed(() => !store.getters.getHidePlaylists)
+
+const keepAliveViews = computed(() => miniPlayerState.keepAlive ? ['Watch'] : [])
 
 /** @type {import('vue').ComputedRef<boolean>} */
 const showSearchFilters = computed(() => store.getters.getShowSearchFilters)

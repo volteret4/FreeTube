@@ -1271,3 +1271,15 @@ Queue:
   Remove from queue: Remove from queue
   Added to queue: Added to queue
   Removed from queue: Removed from queue
+  Add playlist to queue: Add playlist to queue
+  Loading playlist: Loading playlist…
+  Could not load playlist: Could not load playlist
+  No new videos: All videos were already in the queue
+  Added {count} videos to queue: 'Added {count} video(s) to the queue'
+  Now playing: Now playing
+  Go to video: Go to video
+  Close player: Close player
+  Play: Play
+  Pause: Pause
+  Next: Next
+  Previous: Previous

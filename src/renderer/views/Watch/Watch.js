@@ -44,6 +44,13 @@ import {
 import { sortCaptions } from '../../helpers/player/utils'
 import { MANIFEST_TYPE_SABR } from '../../helpers/player/SabrManifestParser'
 import { useI18n } from 'vue-i18n'
+import {
+  MINI_PLAYER_SLOT_ID,
+  dropKeptAliveWatchView,
+  miniPlayerState,
+  restoreKeepAlive,
+  setMiniPlayerControls,
+} from '../../helpers/miniPlayer'
 
 /**
  * @typedef {{
@@ -80,7 +87,25 @@ export default defineComponent({
     'watch-video-recommendations': WatchVideoRecommendations,
     'ft-age-restricted': FtAgeRestricted
   },
+  provide: function () {
+    return {
+      // Lets the playlist panel change video without changing the route while in the mini player
+      watchNavigate: (location) => this.navigateWatch(location),
+    }
+  },
   beforeRouteLeave: async function (to, from, next) {
+    if (this.canUseMiniPlayer()) {
+      // Keep playing in the mini player while browsing other pages
+      this.enterMiniPlayer()
+      // Let the Teleport move the player before KeepAlive detaches this view
+      await this.$nextTick()
+      next()
+      return
+    }
+
+    // Not kept alive: KeepAlive must destroy this view
+    dropKeptAliveWatchView()
+
     this.handleRouteChange()
     window.removeEventListener('beforeunload', this.handleWatchProgressAutoSave)
     document.removeEventListener('keydown', this.resetAutoplayInterruptionTimeout)
@@ -155,6 +180,15 @@ export default defineComponent({
       autoplayNextPlaylistVideo: false,
       recommendedVideos: [],
       watchingPlaylist: false,
+      /** Shown in the mini player (the view is kept alive while browsing other pages) */
+      isMini: false,
+      miniPlayerSlotSelector: `#${MINI_PLAYER_SLOT_ID}`,
+      /**
+       * The route of the video being played. Same as `$route` except in the mini player,
+       * where it changes when the playlist advances without changing the app route.
+       * @type {import('vue-router').RouteLocationNormalizedLoaded}
+       */
+      watchRoute: null,
       playlistId: '',
       playlistType: '',
       playlistItemId: null,
@@ -280,11 +314,23 @@ export default defineComponent({
         return ch
       })
     },
+    miniPlayerInfo: function () {
+      return {
+        videoId: this.videoId,
+        title: this.videoTitle,
+        author: this.channelName,
+        thumbnail: this.thumbnail,
+        route: this.watchRoute == null ? null : { path: this.watchRoute.path, query: { ...this.watchRoute.query } },
+        playlistId: this.watchingPlaylist ? this.playlistId : '',
+        playlistItemId: this.watchingPlaylist ? this.playlistItemId : null,
+        hasPlaylist: this.watchingPlaylist,
+      }
+    },
     forbiddenTitles() {
       return JSON.parse(this.$store.getters.getForbiddenTitles.toLowerCase())
     },
     isUserPlaylistRequested: function () {
-      return this.$route.query.playlistType === 'user'
+      return this.watchRoute.query.playlistType === 'user'
     },
     userPlaylistsReady: function () {
       return this.$store.getters.getPlaylistsReady
@@ -341,15 +387,42 @@ export default defineComponent({
     }
   },
   watch: {
-    async $route() {
+    async $route(to) {
+      // While kept alive in the mini player, this view still sees every app navigation
+      if (!to.path.startsWith('/watch/')) {
+        return
+      }
+
+      const current = this.watchRoute
+      const isSameVideo = this.isMini && current != null &&
+        to.params.id === current.params.id &&
+        (to.query.playlistId ?? '') === (current.query.playlistId ?? '') &&
+        (to.query.playlistItemId ?? '') === (current.query.playlistItemId ?? '')
+
+      this.watchRoute = to
+
+      // Coming back from the mini player to the video it is playing: keep playing
+      if (isSameVideo) {
+        return
+      }
+
       await this.reloadView()
+    },
+    miniPlayerInfo: {
+      handler(info) {
+        if (this.isMini) {
+          Object.assign(miniPlayerState, info)
+        }
+      },
+      deep: true,
     },
     userPlaylistsReady() {
       this.onMountedDependOnLocalStateLoading()
     },
   },
   created: function () {
-    this.videoId = this.$route.params.id
+    this.watchRoute = this.$route
+    this.videoId = this.watchRoute.params.id
     this.activeFormat = this.defaultVideoFormat
     // So that the value for this session remains unchanged even if setting changed
     this.autoplayNextRecommendedVideo = this.autoplayNextRecommendedVideoByDefault
@@ -361,6 +434,23 @@ export default defineComponent({
   mounted: function () {
     this.onMountedDependOnLocalStateLoading()
   },
+  activated: function () {
+    if (!this.isMini) {
+      return
+    }
+
+    this.isMini = false
+    miniPlayerState.active = false
+    setMiniPlayerControls(null)
+    this.updateTitle()
+  },
+  unmounted: function () {
+    if (this.isMini) {
+      miniPlayerState.active = false
+      setMiniPlayerControls(null)
+    }
+    restoreKeepAlive()
+  },
   methods: {
     async reloadView() {
       await this.handleRouteChange()
@@ -370,7 +460,7 @@ export default defineComponent({
       }
 
       // react to route changes...
-      this.videoId = this.$route.params.id
+      this.videoId = this.watchRoute.params.id
       this.resetVideoState()
 
       this.firstLoad = true
@@ -1350,13 +1440,13 @@ export default defineComponent({
     },
 
     checkIfPlaylist: function () {
-      if (this.$route.query == null) {
+      if (this.watchRoute.query == null) {
         this.watchingPlaylist = false
         return
       }
 
-      this.playlistId = this.$route.query.playlistId
-      this.playlistItemId = this.$route.query.playlistItemId
+      this.playlistId = this.watchRoute.query.playlistId
+      this.playlistItemId = this.watchRoute.query.playlistItemId
 
       if (this.playlistId == null || this.playlistId.length === 0) {
         this.playlistType = ''
@@ -1385,7 +1475,7 @@ export default defineComponent({
 
       // Still possible to be a user playlist from history
       // (but user playlist could be already removed)
-      this.playlistType = this.$route.query.playlistType
+      this.playlistType = this.watchRoute.query.playlistType
       if (this.playlistType !== 'user') {
         // Remote playlist
         this.playlistItemId = null
@@ -1405,10 +1495,10 @@ export default defineComponent({
     },
 
     checkIfTimestamp: function () {
-      const oneTimeTimestamp = parseInt(this.$route.query.oneTimeTimestamp)
+      const oneTimeTimestamp = parseInt(this.watchRoute.query.oneTimeTimestamp)
       this.oneTimeTimestamp = isNaN(oneTimeTimestamp) || oneTimeTimestamp < 0 ? null : oneTimeTimestamp
 
-      const timestamp = parseInt(this.$route.query.timestamp)
+      const timestamp = parseInt(this.watchRoute.query.timestamp)
       this.timestamp = isNaN(timestamp) || timestamp < 0 ? null : timestamp
     },
 
@@ -1509,7 +1599,7 @@ export default defineComponent({
           if (this.watchingPlaylist) {
             this.$refs.watchVideoPlaylist.playNextVideo()
           } else {
-            this.$router.push({
+            this.navigateWatch({
               path: `/watch/${nextVideoId}`
             })
             showToast(this.t('Playing Next Video'))
@@ -1538,7 +1628,7 @@ export default defineComponent({
       if (this.watchingPlaylist) {
         this.$refs.watchVideoPlaylist?.playNextVideo()
       } else if (!this.hideRecommendedVideos && this.nextRecommendedVideo) {
-        this.$router.push({
+        this.navigateWatch({
           path: `/watch/${this.nextRecommendedVideo.videoId}`
         })
         showToast(this.t('Playing Next Video'))
@@ -1922,6 +2012,11 @@ export default defineComponent({
     },
 
     updateTitle: function () {
+      // Don't take over the title of the page being browsed
+      if (this.isMini) {
+        return
+      }
+
       this.setAppTitle(this.videoTitle)
     },
 
@@ -1972,10 +2067,18 @@ export default defineComponent({
       const timestamp = this.getTimestamp()
       if (timestamp > 0) {
         // Reload at the middle should restart at current timestamp
+        if (this.isMini) {
+          this.watchRoute = this.$router.resolve({
+            path: this.watchRoute.path,
+            query: { ...this.watchRoute.query, oneTimeTimestamp: timestamp },
+          })
+          return
+        }
+
         try {
           await this.$router.replace({
-            path: this.$route.path,
-            query: { ...this.$route.query, oneTimeTimestamp: timestamp },
+            path: this.watchRoute.path,
+            query: { ...this.watchRoute.query, oneTimeTimestamp: timestamp },
           })
         } catch (failure) {
           if (isNavigationFailure(failure, NavigationFailureType.duplicated)) {
@@ -1991,6 +2094,63 @@ export default defineComponent({
       await this.saveWatchProgressForReload()
       await this.reloadView()
     }, 1000),
+
+    /**
+     * Goes to another video: changes the app route, or, in the mini player,
+     * only the video being played (the user keeps browsing the current page)
+     * @param {import('vue-router').RouteLocationRaw} location
+     */
+    navigateWatch: function (location) {
+      if (this.isMini) {
+        this.watchRoute = this.$router.resolve(location)
+        return this.reloadView()
+      }
+
+      return this.$router.push(location)
+    },
+
+    canUseMiniPlayer: function () {
+      return miniPlayerState.keepAlive &&
+        !this.$store.getters.getHidePlaylists &&
+        !this.errorMessage &&
+        (this.$refs.player != null || this.isLoading) &&
+        document.getElementById(MINI_PLAYER_SLOT_ID) != null
+    },
+
+    enterMiniPlayer: function () {
+      this.isMini = true
+      Object.assign(miniPlayerState, this.miniPlayerInfo)
+      miniPlayerState.paused = this.$refs.player?.isPaused() ?? false
+      miniPlayerState.active = true
+      setMiniPlayerControls({
+        togglePlay: () => {
+          const player = this.$refs.player
+          if (!player) { return }
+          if (player.isPaused()) {
+            player.play()
+          } else {
+            player.pause()
+          }
+        },
+        next: () => this.handleSkipToNext(),
+        prev: () => this.handleSkipToPrev(),
+        close: () => this.closeMiniPlayer(),
+      })
+    },
+
+    closeMiniPlayer: async function () {
+      this.handleRouteChange()
+      window.removeEventListener('beforeunload', this.handleWatchProgressAutoSave)
+      document.removeEventListener('keydown', this.resetAutoplayInterruptionTimeout)
+      document.removeEventListener('click', this.resetAutoplayInterruptionTimeout)
+
+      if (this.$refs.player) {
+        await this.destroyPlayer()
+      }
+
+      // KeepAlive unmounts this view
+      dropKeptAliveWatchView()
+    },
 
     async onSabrReloadRequested() {
       showToast('Reloading player according to SABR request')
