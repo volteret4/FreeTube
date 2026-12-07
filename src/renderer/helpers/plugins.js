@@ -44,6 +44,14 @@ function plainVideo(video) {
 }
 
 /**
+ * The player's <video> element (watch page or mini player: only one plays at a time)
+ * @returns {HTMLVideoElement | null}
+ */
+function playerVideo() {
+  return document.querySelector('video')
+}
+
+/**
  * @param {string} pluginName
  * @param {string} actionId
  * @param {{ videoId: string, title: string, channelId: string, channelName: string }} video
@@ -52,7 +60,12 @@ function plainVideo(video) {
 export async function runVideoAction(pluginName, actionId, video) {
   if (api == null) { return null }
 
-  const result = await api.pluginsVideoAction(pluginName, actionId, plainVideo(video))
+  const player = playerVideo()
+  const currentTime = Number.isFinite(player?.currentTime) ? Math.floor(player.currentTime) : 0
+  const result = await api.pluginsVideoAction(pluginName, actionId, { ...plainVideo(video), currentTime })
+  if (result?.pause && player && !player.paused) {
+    player.pause()
+  }
   pluginDataVersion.value++
   return result
 }

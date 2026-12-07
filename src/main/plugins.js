@@ -13,7 +13,8 @@
  *   videoActions: [{ id, label, icon? }],   // icon: Font Awesome solid icon name
  *
  *   // a video action button was clicked
- *   async onVideoAction(actionId, video) { return { toast?, openUrl? } },
+ *   // pause: true pauses the player (e.g. after sending the video elsewhere)
+ *   async onVideoAction(actionId, video) { return { toast?, openUrl?, pause? } },
  *
  *   // extra info shown under the buttons of the watch page
  *   async getVideoExtras(video) { return { active?: [actionId], links?: [{ label, url, title? }], note? } },
@@ -23,6 +24,7 @@
  * }
  *
  * video:   { videoId, title, channelId, channelName }
+ *          onVideoAction also gets currentTime (whole seconds the player is at, 0 if unknown)
  * channel: { id, name, watched }   (watched = videos of the channel in the watch history)
  */
 import { app, ipcMain, shell } from 'electron'
